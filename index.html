@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>化学可视化学习系统 · 苏教版高中化学必修第一册</title>
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+  <style>
+/* ===== 化学可视化学习系统 · 样式 ===== */
+:root{
+  --bg:#eef2f7; --panel:#ffffff; --panel-2:#f8fafc;
+  --ink:#0f172a; --ink-2:#475569; --ink-3:#94a3b8;
+  --line:#e2e8f0; --line-2:#cbd5e1;
+  --brand:#0ea5e9; --brand-2:#0284c7; --brand-soft:#e0f2fe;
+  --green:#10b981; --green-soft:#d1fae5;
+  --amber:#f59e0b; --amber-soft:#fef3c7;
+  --purple:#8b5cf6; --purple-soft:#ede9fe;
+  --red:#ef4444; --red-soft:#fee2e2;
+  --side:#0b1220; --side-2:#111c30; --side-ink:#cbd5e1;
+  --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
+  --shadow-lg:0 12px 40px rgba(15,23,42,.14);
+  --r:16px; --r-sm:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* ---------- 侧边栏 ---------- */
+.sidebar{
+  width:252px;flex:0 0 252px;height:100%;
+  background:linear-gradient(180deg,var(--side) 0%,var(--side-2) 100%);
+  color:var(--side-ink);display:flex;flex-direction:column;
+  padding:20px 14px;overflow-y:auto;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:6px 10px 20px}
+.brand-logo{
+  width:40px;height:40px;border-radius:12px;flex:0 0 40px;
+  background:linear-gradient(135deg,var(--brand),var(--purple));
+  display:grid;place-items:center;font-size:22px;
+  box-shadow:0 6px 18px rgba(14,165,233,.35);
+}
+.brand-txt b{display:block;color:#fff;font-size:15px;letter-spacing:.3px}
+.brand-txt span{display:block;font-size:11px;color:#7c8aa3;margin-top:1px}
+.nav-group{margin-bottom:18px}
+.nav-label{font-size:11px;letter-spacing:1.4px;color:#5c6b85;padding:6px 12px;text-transform:uppercase;font-weight:700}
+.nav-item{
+  display:flex;align-items:center;gap:10px;width:100%;
+  padding:9px 12px;margin:2px 0;border:0;border-radius:9px;
+  background:transparent;color:var(--side-ink);cursor:pointer;
+  font-size:13.5px;text-align:left;transition:.18s;
+}
+.nav-item .ico{font-size:16px;width:20px;text-align:center;flex:0 0 20px}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-item.active{background:linear-gradient(90deg,rgba(14,165,233,.28),rgba(14,165,233,.06));color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--brand)}
+.nav-item .badge{margin-left:auto;font-size:10px;background:rgba(255,255,255,.12);padding:1px 7px;border-radius:10px;color:#9fb0c9}
+.side-foot{margin-top:auto;padding:14px 12px 4px;font-size:11px;color:#52617a;border-top:1px solid rgba(255,255,255,.07)}
+
+/* ---------- 主区 ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
+.topbar{
+  height:66px;flex:0 0 66px;background:var(--panel);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;
+  padding:0 30px;gap:14px;
+}
+.topbar h1{font-size:17px;font-weight:700}
+.topbar .crumb{font-size:12.5px;color:var(--ink-3)}
+.topbar .spacer{flex:1}
+.topbar .chip{font-size:12px;color:var(--ink-2);background:var(--panel-2);border:1px solid var(--line);padding:5px 12px;border-radius:20px}
+.icon-btn{
+  width:36px;height:36px;border:1px solid var(--line);background:var(--panel);
+  border-radius:9px;cursor:pointer;font-size:16px;color:var(--ink-2);transition:.18s;
+}
+.icon-btn:hover{background:var(--panel-2);color:var(--brand)}
+.view{flex:1;overflow-y:auto;padding:28px 32px 60px;scroll-behavior:smooth}
+
+/* ---------- 通用组件 ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:22px}
+.card+.card{margin-top:18px}
+.card-title{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;margin-bottom:4px}
+.card-title .dot{width:8px;height:8px;border-radius:50%;background:var(--brand);flex:0 0 8px}
+.card-sub{font-size:12.5px;color:var(--ink-3);margin-bottom:16px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tag{display:inline-block;font-size:11px;padding:2px 9px;border-radius:20px;background:var(--brand-soft);color:var(--brand-2);font-weight:600}
+.tag.g{background:var(--green-soft);color:#047857}
+.tag.a{background:var(--amber-soft);color:#b45309}
+.tag.p{background:var(--purple-soft);color:#6d28d9}
+.tag.r{background:var(--red-soft);color:#b91c1c}
+.btn{
+  border:1px solid var(--line-2);background:var(--panel);color:var(--ink);
+  padding:7px 15px;border-radius:9px;font-size:13px;cursor:pointer;transition:.18s;font-weight:600;
+}
+.btn:hover{background:var(--panel-2);border-color:var(--brand);color:var(--brand-2)}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.primary:hover{background:var(--brand-2)}
+.btn.sm{padding:5px 11px;font-size:12px}
+.seg{display:inline-flex;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:6px 13px;border-radius:7px;font-size:12.5px;cursor:pointer;color:var(--ink-2);font-weight:600}
+.seg button.active{background:var(--panel);color:var(--brand-2);box-shadow:var(--shadow)}
+.note{border-radius:10px;padding:12px 15px;font-size:12.5px;line-height:1.7;margin-top:14px;border-left:4px solid}
+.note b{font-weight:700}
+.note.info{background:var(--brand-soft);border-color:var(--brand);color:#075985}
+.note.tip{background:var(--green-soft);border-color:var(--green);color:#065f46}
+.note.warn{background:var(--amber-soft);border-color:var(--amber);color:#92400e}
+.note.danger{background:var(--red-soft);border-color:var(--red);color:#991b1b}
+
+/* ---------- 首页 ---------- */
+.hero{
+  background:linear-gradient(120deg,#0ea5e9 0%,#2563eb 48%,#7c3aed 100%);
+  border-radius:20px;padding:30px 34px;color:#fff;box-shadow:var(--shadow-lg);
+  position:relative;overflow:hidden;
+}
+.hero:after{content:"⚗";position:absolute;right:26px;top:8px;font-size:150px;opacity:.13;line-height:1}
+.hero h2{font-size:26px;margin-bottom:8px;position:relative;z-index:1}
+.hero p{font-size:14px;opacity:.92;max-width:640px;position:relative;z-index:1}
+.hero-meta{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;position:relative;z-index:1}
+.hero-meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:5px 13px;border-radius:20px;font-size:12px}
+.section-h{font-size:16px;font-weight:700;margin:30px 2px 14px;display:flex;align-items:center;gap:9px}
+.section-h .line{flex:1;height:1px;background:var(--line)}
+.topic-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  padding:20px;cursor:pointer;transition:.2s;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.topic-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:var(--brand)}
+.topic-card .num{font-size:11px;font-weight:700;color:var(--brand);letter-spacing:1px}
+.topic-card .emoji{font-size:32px;margin:8px 0 10px}
+.topic-card h3{font-size:15px;margin-bottom:6px}
+.topic-card p{font-size:12.5px;color:var(--ink-2);min-height:40px}
+.topic-card .units{margin-top:12px;display:flex;flex-wrap:wrap;gap:5px}
+.topic-card .bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--brand)}
+.step-flow{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:8px}
+.step{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 12px;
+  position:relative;box-shadow:var(--shadow);
+}
+.step .s-num{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;margin-bottom:9px}
+.step h4{font-size:12.5px;margin-bottom:4px}
+.step p{font-size:11px;color:var(--ink-3);line-height:1.5}
+.step:not(:last-child):after{content:"→";position:absolute;right:-11px;top:24px;font-size:16px;color:var(--line-2);z-index:2}
+
+/* ---------- 知识地图 ---------- */
+.mm{display:flex;flex-direction:column;gap:12px}
+.mm-topic{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.mm-head{padding:14px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;background:var(--panel-2)}
+.mm-head .em{font-size:22px}
+.mm-head b{font-size:14px}
+.mm-head .cnt{margin-left:auto;font-size:12px;color:var(--ink-3)}
+.mm-head .arrow{transition:.2s;color:var(--ink-3)}
+.mm-topic.open .arrow{transform:rotate(90deg)}
+.mm-body{display:none;padding:16px 20px;border-top:1px solid var(--line)}
+.mm-topic.open .mm-body{display:block}
+.mm-unit{display:flex;gap:14px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.mm-unit:last-child{border-bottom:0}
+.mm-unit .u-name{flex:0 0 180px;font-weight:600;font-size:13px;color:var(--brand-2)}
+.mm-unit .u-pts{font-size:12.5px;color:var(--ink-2)}
+
+/* ---------- 可视化模块 ---------- */
+.viz{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+.viz-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.viz-ico{width:38px;height:38px;border-radius:10px;flex:0 0 38px;display:grid;place-items:center;font-size:19px;background:var(--brand-soft)}
+.viz-head h3{font-size:15px;margin-bottom:3px}
+.viz-head p{font-size:12px;color:var(--ink-3)}
+.viz-body{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:18px}
+.viz-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.viz-controls label{font-size:12.5px;color:var(--ink-2);font-weight:600}
+input[type=range]{accent-color:var(--brand);cursor:pointer;flex:1;min-width:140px;max-width:340px}
+.readouts{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.readout{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-width:110px}
+.readout .l{font-size:11px;color:var(--ink-3)}
+.readout .v{font-size:18px;font-weight:700;color:var(--brand-2)}
+.readout .v small{font-size:11px;font-weight:500;color:var(--ink-3)}
+canvas{display:block;max-width:100%}
+.cv-wrap{position:relative;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--ink-2)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+
+/* ---------- 实验台 ---------- */
+.lab-app{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.lab-top{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lab-top h3{font-size:16px}
+.lab-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:0}
+.lab-left{padding:20px;border-right:1px solid var(--line)}
+.lab-right{padding:20px}
+.lab-panel-t{font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.5px;margin-bottom:12px;text-transform:uppercase}
+.apparatus{height:260px;border-radius:12px;background:linear-gradient(180deg,#f8fbff,#eef6ff);border:1px solid var(--line);position:relative;overflow:hidden}
+.burette{position:absolute;left:34%;top:14px;width:26px;height:210px;background:rgba(255,255,255,.85);border:2px solid #94a3b8;border-radius:4px;border-top:none}
+.burette .liquid{position:absolute;left:2px;right:2px;bottom:0;background:linear-gradient(180deg,#7dd3fc,#0ea5e9);border-radius:2px;transition:height .35s}
+.flask{position:absolute;left:30%;bottom:16px;width:120px;height:96px}
+.flask .body{position:absolute;bottom:0;left:14px;width:92px;height:74px;background:rgba(255,255,255,.7);border:3px solid #94a3b8;border-radius:6px 6px 46px 46px;overflow:hidden}
+.flask .liq{position:absolute;bottom:0;left:0;right:0;transition:height .35s,background .35s}
+.flask .neck{position:absolute;top:-14px;left:46px;width:28px;height:20px;border:3px solid #94a3b8;border-bottom:none}
+.drop{position:absolute;width:7px;height:7px;background:#38bdf8;border-radius:50% 50% 50% 0;transform:rotate(-45deg);opacity:0}
+@keyframes dropFall{0%{transform:translateY(0) rotate(-45deg);opacity:1}100%{transform:translateY(150px) rotate(-45deg);opacity:0}}
+.drop.go{animation:dropFall .7s linear infinite}
+.ph-big{font-size:44px;font-weight:800;line-height:1;color:var(--brand-2)}
+.ph-state{font-size:13px;font-weight:700;margin-top:6px;padding:4px 12px;border-radius:20px;display:inline-block}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 9px;text-align:center}
+.tbl th{background:var(--panel-2);font-weight:600;color:var(--ink-2)}
+.tbl tr.hl td{background:var(--amber-soft);font-weight:700}
+
+/* ---------- 材料/表格 ---------- */
+.mat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
+.q{margin:16px 0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}
+.q .qt{font-size:13.5px;font-weight:600;margin-bottom:8px}
+.q .opts{font-size:12.5px;color:var(--ink-2);padding-left:18px}
+.q .ans{margin-top:10px;font-size:12.5px;color:#065f46;background:var(--green-soft);padding:8px 12px;border-radius:8px;display:none}
+.q.show .ans{display:block}
+.blank{border-bottom:1px solid var(--ink-3);display:inline-block;min-width:80px}
+@media print{
+  .sidebar,.topbar,.no-print{display:none!important}
+  .view{overflow:visible;padding:0}
+  .card,.mat,.viz{box-shadow:none;border-color:#999;break-inside:avoid}
+  body{background:#fff}
+}
+
+/* ---------- 粒子动画 ---------- */
+.particle{position:absolute;border-radius:50%}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes react{0%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(.4)}}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 22px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- 响应式 ---------- */
+.menu-btn{display:none}
+@media(max-width:980px){
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .step-flow{grid-template-columns:repeat(2,1fr)}
+  .step:after{display:none}
+  .lab-grid{grid-template-columns:1fr}
+  .lab-left{border-right:0;border-bottom:1px solid var(--line)}
+}
+@media(max-width:760px){
+  .sidebar{position:fixed;left:-260px;transition:.25s;box-shadow:var(--shadow-lg)}
+  .sidebar.open{left:0}
+  .menu-btn{display:grid}
+  .topbar{padding:0 16px}
+  .view{padding:20px 16px 50px}
+  .hero h2{font-size:21px}
+  .mm-unit{flex-direction:column;gap:4px}
+  .mm-unit .u-name{flex:auto}
+}
+
+</style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main">
+      <header class="topbar" id="topbar"></header>
+      <div class="view" id="view"></div>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+/* ===== 知识数据：苏教版高中化学必修第一册 ===== */
+
+// ---------- 6步方法论（对照文章） ----------
+const METHOD = [
+  { n:1, t:'明确目标', d:'确定实验主题、教学对象、教学目标与最终成果，让需求清晰。' },
+  { n:2, t:'整理知识与参数', d:'理清方程式、实验参数、计算模型与关键微观变化。' },
+  { n:3, t:'设计实验台模块', d:'拆分器材区、参数区、数据区、粒子区、曲线区五大模块。' },
+  { n:4, t:'生成交互应用', d:'用自然语言描述需求，生成可交互的 HTML/JS 应用。' },
+  { n:5, t:'生成教学材料', d:'配套教学 PPT、观察记录表、课堂练习与测试题。' },
+  { n:6, t:'测试优化交付', d:'核对化学计算、检查交互、优化体验、整理交付物。' },
+];
+
+// ---------- 五大专题 ----------
+const TOPICS = [
+  {
+    id:'t1', num:'专题 1', emoji:'🧱', color:'#0ea5e9', title:'物质的分类及计量',
+    desc:'学会给物质"分门别类"，并用"物质的量"把宏观质量与微观粒子数联系起来。',
+    units:[
+      { name:'物质及其反应的分类', pts:'树状/交叉分类法 · 分散系 · 物质转化 · 四大基本反应与氧化还原' },
+      { name:'物质的化学计量', pts:'物质的量(mol) · 阿伏加德罗常数 · 摩尔质量 · 气体摩尔体积 · 阿伏伽德罗定律' },
+      { name:'物质的分散系', pts:'溶液/胶体/浊液 · 丁达尔效应 · 电解质与非电解质 · 电离方程式' },
+    ],
+    kp:[
+      { u:'物质及其反应的分类', p:'物质分类：混合物/纯净物，单质/化合物，酸/碱/盐/氧化物；分类法：树状分类法、交叉分类法；化学反应分类：化合、分解、置换、复分解；氧化还原反应（有无电子转移）。' },
+      { u:'物质的化学计量', p:'物质的量 n（单位 mol），是联系宏观与微观的桥梁；阿伏加德罗常数 NA≈6.02×10²³ mol⁻¹；摩尔质量 M（g/mol），n=m/M；气体摩尔体积 Vm，标准状况(0℃、101kPa)下≈22.4 L/mol；阿伏伽德罗定律：同温同压同体积的气体分子数相同。' },
+      { u:'物质的分散系', p:'分散系按分散质粒子直径分：溶液(<1nm)、胶体(1~100nm)、浊液(>100nm)；胶体具有丁达尔效应；电解质在水溶液或熔融状态下能导电；电离方程式表示电解质离解成自由移动离子的过程。' },
+    ],
+  },
+  {
+    id:'t2', num:'专题 2', emoji:'🔬', color:'#10b981', title:'研究物质的基本方法',
+    desc:'掌握分离提纯、检验与定量配制的方法，并认识人类对原子结构的探索历程。',
+    units:[
+      { name:'研究物质的实验方法', pts:'实验安全 · 过滤 · 蒸发结晶 · 蒸馏 · 萃取分液 · 离子检验 · 焰色反应' },
+      { name:'溶液组成的定量研究', pts:'物质的量浓度 c · 一定物质的量浓度溶液的配制 · 误差分析' },
+      { name:'人类对原子结构的认识', pts:'道尔顿→汤姆生→卢瑟福→玻尔模型 · 核外电子排布 · 核素与同位素' },
+    ],
+    kp:[
+      { u:'研究物质的实验方法', p:'分离提纯：过滤(固液不溶)、蒸发结晶(可溶性固体)、蒸馏(沸点不同)、萃取分液(溶解度差异)；常见离子检验：Cl⁻用硝酸银+稀硝酸，SO₄²⁻用盐酸+氯化钡，NH₄⁺用碱加热；焰色反应：钠黄、钾紫(透过蓝色钴玻璃)。' },
+      { u:'溶液组成的定量研究', p:'物质的量浓度 c=n/V（单位 mol/L）；配制一定物质的量浓度溶液的步骤：计算→称量→溶解→转移→洗涤→定容→摇匀；定容时视线与凹液面最低处相平，仰视浓度偏低、俯视偏高。' },
+      { u:'人类对原子结构的认识', p:'道尔顿(实心球)→汤姆生(发现电子,葡萄干布丁)→卢瑟福(α粒子散射,核式结构)→玻尔(定态跃迁)；核外电子分层排布，最多层容纳2n²个；核素：具有一定质子数和中子数的原子，同位素是质子数相同中子数不同的核素。' },
+    ],
+  },
+  {
+    id:'t3', num:'专题 3', emoji:'🌊', color:'#8b5cf6', title:'从海水中获得的化学物质',
+    desc:'以海水资源为背景，认识氯气、钠及其化合物，理解氧化还原反应与离子反应。',
+    units:[
+      { name:'氯气及氯的化合物', pts:'氯气的制备与性质 · 氯水成分 · 次氯酸漂白 · 氧化还原反应(电子转移)' },
+      { name:'金属钠及钠的化合物', pts:'钠的性质(浮熔游响红) · Na₂O₂ · Na₂CO₃与NaHCO₃ · 离子反应' },
+      { name:'海洋化学资源的综合利用', pts:'海水淡化 · 海水提溴 · 海带提碘 · 氯碱工业' },
+    ],
+    kp:[
+      { u:'氯气及氯的化合物', p:'氯气 Cl₂：黄绿色、有毒、能溶于水；与金属(生成高价氯化物)、与水(Cl₂+H₂O⇌HCl+HClO)、与碱(制漂白粉)反应；氯水含 Cl₂、H₂O、HClO、H⁺、Cl⁻、ClO⁻ 等微粒；HClO 具强氧化性可漂白消毒。氧化还原反应：实质是电子转移，特征是化合价升降。' },
+      { u:'金属钠及钠的化合物', p:'钠 Na：银白色、质软、活泼；与水反应现象"浮、熔、游、响、红"，2Na+2H₂O=2NaOH+H₂↑；Na₂O₂ 淡黄色，可作供氧剂、漂白剂；Na₂CO₃(苏打)与 NaHCO₃(小苏打)性质比较；离子反应：有离子参加的反应，离子方程式只写实际参与反应的离子。' },
+      { u:'海洋化学资源的综合利用', p:'海水淡化(蒸馏法、反渗透法)；海水提溴：浓缩→氧化(Cl₂)→吹出→吸收→再氧化；海带提碘：灼烧→浸取→氧化→萃取；氯碱工业：电解饱和食盐水制 Cl₂、H₂、NaOH。' },
+    ],
+  },
+  {
+    id:'t4', num:'专题 4', emoji:'🌫️', color:'#f59e0b', title:'硫与环境保护',
+    desc:'认识二氧化硫与硫酸的性质，建立"价—类"二维视角，关注酸雨与环境保护。',
+    units:[
+      { name:'含硫化合物的性质', pts:'SO₂的性质(酸性氧化物/还原性/漂白性) · 硫酸的工业制备与性质' },
+      { name:'硫及其化合物的相互转化', pts:'不同价态硫的转化(-2/0/+4/+6) · 价类二维图' },
+      { name:'防治二氧化硫对环境的污染', pts:'酸雨的形成与危害 · 脱硫脱硝 · 绿色化学' },
+    ],
+    kp:[
+      { u:'含硫化合物的性质', p:'SO₂：无色刺激性气味有毒气体；酸性氧化物(与水生成 H₂SO₃、与碱反应)；还原性(能使酸性 KMnO₄、溴水褪色)；漂白性(与品红等有色物质结合生成不稳定无色物，加热复色，属于暂时性漂白)。硫酸：接触法制取(沸腾炉→接触室→吸收塔)；浓硫酸具吸水性、脱水性、强氧化性。' },
+      { u:'硫及其化合物的相互转化', p:'硫元素常见价态：-2(H₂S)、0(S)、+4(SO₂、H₂SO₃、亚硫酸盐)、+6(SO₃、H₂SO₄、硫酸盐)；价类二维图以化合价为纵轴、物质类别为横轴，可系统梳理含硫物质的转化关系。' },
+      { u:'防治二氧化硫对环境的污染', p:'酸雨：pH<5.6 的降水，主要由 SO₂、NOₓ 引起；SO₂ 在大气中被氧化为 SO₃ 并与水结合生成硫酸；防治：燃料脱硫、烟气脱硫(石灰石—石膏法)、开发清洁能源。' },
+    ],
+  },
+  {
+    id:'t5', num:'专题 5', emoji:'⚛️', color:'#ef4444', title:'微观结构与物质的多样性',
+    desc:'借元素周期律看清元素性质的递变，用化学键和晶体结构理解物质多样性。',
+    units:[
+      { name:'元素周期律和元素周期表', pts:'元素周期律 · 周期表结构 · 原子半径/金属性/非金属性的递变' },
+      { name:'微粒之间的相互作用力', pts:'离子键 · 共价键 · 分子间作用力 · 氢键' },
+      { name:'从微观结构看物质的多样性', pts:'离子/分子/原子/金属晶体 · 同素异形体 · 同分异构现象' },
+    ],
+    kp:[
+      { u:'元素周期律和元素周期表', p:'元素周期律：元素性质随原子序数递增呈周期性变化；周期表有7个周期、16个族；同周期从左到右原子半径减小、金属性减弱、非金属性增强；同主族从上到下原子半径增大、金属性增强、非金属性减弱。' },
+      { u:'微粒之间的相互作用力', p:'离子键：阴、阳离子间的静电作用(活泼金属与活泼非金属)；共价键：原子间共用电子对(非金属之间)，分极性与非极性；分子间作用力(范德华力)影响熔沸点；氢键使 H₂O、NH₃、HF 沸点异常升高。' },
+      { u:'从微观结构看物质的多样性', p:'晶体四类型：离子晶体(熔沸点高、熔融导电)、分子晶体(熔沸点低)、原子晶体(共价晶体,硬度大熔沸点极高)、金属晶体(导电导热延展)；同素异形体(如金刚石与石墨、O₂与O₃)；同分异构现象。' },
+    ],
+  },
+];
+
+// ---------- 虚拟实验：酸碱中和滴定（文章核心案例） ----------
+const LABPH = {
+  cHCl:0.1, vHCl:20, cNaOH:0.1, vMax:40,
+  eq:20, // 当量点体积
+  // 理论pH计算函数所需数据由 app.js 计算
+  table:[
+    {v:0,   ph:1.000, stage:'强酸性（H⁺ 过量）'},
+    {v:10,  ph:1.477, stage:'酸性，H⁺ 逐渐减少'},
+    {v:19,  ph:2.283, stage:'接近当量点，酸性减弱'},
+    {v:20,  ph:7.000, stage:'当量点，溶液近中性'},
+    {v:21,  ph:11.716,stage:'微过量，碱性迅速增强'},
+    {v:30,  ph:12.301,stage:'碱性，OH⁻ 过量'},
+    {v:40,  ph:12.523,stage:'强碱性（OH⁻ 过量）'},
+  ],
+  instruction:
+`请帮我制作一个【酸碱中和滴定】的交互式化学实验网页应用。
+功能要求：
+1. 设置 HCl 0.1 mol/L（20 mL）、NaOH 0.1 mol/L；
+2. 提供 0–40 mL 滴定体积滑块；
+3. 实时计算并显示理论 pH；
+4. 动态绘制 pH 滴定曲线并标注当量点；
+5. 展示 H⁺、OH⁻ 结合生成 H₂O 的微观示意；
+6. 提供"开始/重置"按钮。`,
+};
+
+// ---------- 课堂练习 ----------
+const QUIZ = [
+  {type:'填空', q:'1 mol 任何粒子所含的粒子数约为________个，这个常数叫________________。', opts:'', ans:'6.02×10²³；阿伏加德罗常数'},
+  {type:'判断', q:'胶体与溶液的本质区别是能否产生丁达尔效应。（  ）', opts:'', ans:'错误。本质区别是分散质粒子直径不同（胶体 1~100 nm），丁达尔效应只是鉴别方法。'},
+  {type:'选择', q:'下列说法正确的是（  ）', opts:'A. 标准状况下 1 mol 水的体积约为 22.4 L　B. 22.4 L 任何气体都含 1 mol 分子　C. 同温同压下，相同体积的气体含有相同数目的分子　D. 摩尔质量就是相对分子质量', ans:'C（A 水标况非气态；B 须标况；D 数值相等但单位/含义不同）'},
+  {type:'简答', q:'用离子方程式表示盐酸与氢氧化钠溶液反应的实质。', opts:'', ans:'H⁺ + OH⁻ = H₂O'},
+  {type:'简答', q:'钠与水反应的现象可概括为哪五个字？写出化学方程式。', opts:'', ans:'浮、熔、游、响、红；2Na + 2H₂O = 2NaOH + H₂↑'},
+  {type:'填空', q:'SO₂ 使品红溶液褪色，体现了它的________性；使酸性 KMnO₄ 溶液褪色，体现了它的________性。', opts:'', ans:'漂白；还原'},
+];
+
+// ---------- 实验观察记录表（酸碱中和滴定） ----------
+const OBSERVE = LABPH.table.map(r=>({...r}));
+
+</script>
+  <script>
+/* ===== 化学可视化学习系统 · 交互逻辑 ===== */
+'use strict';
+
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>[...el.querySelectorAll(s)];
+const view = $('#view');
+
+// ---------- 导航结构 ----------
+const NAV = [
+  {g:'总览', items:[
+    {id:'home', ico:'🏠', name:'系统首页'},
+    {id:'map',  ico:'🗺️', name:'全书知识地图'},
+    {id:'method', ico:'🧭', name:'6步搭建方法'},
+  ]},
+  {g:'五大专题', items:[
+    {id:'t1', ico:'🧱', name:'专题1 分类与计量'},
+    {id:'t2', ico:'🔬', name:'专题2 研究方法'},
+    {id:'t3', ico:'🌊', name:'专题3 海水化学'},
+    {id:'t4', ico:'🌫️', name:'专题4 硫与环境'},
+    {id:'t5', ico:'⚛️', name:'专题5 微观结构'},
+  ]},
+  {g:'实践与应用', items:[
+    {id:'lab', ico:'⚗️', name:'虚拟实验台', badge:'交互'},
+    {id:'materials', ico:'📚', name:'教学材料'},
+  ]},
+];
+const TITLES = {
+  home:['系统首页','苏教版 · 必修第一册 · 高一上学期'],
+  map:['全书知识地图','5 大专题 · 15 单元知识结构'],
+  method:['6 步搭建方法','照着做：从需求到可交互应用'],
+  t1:['专题1 物质的分类及计量','可视化：分类树 · 物质的量 · 气体摩尔体积 · 胶体'],
+  t2:['专题2 研究物质的基本方法','可视化：分离提纯 · 溶液配制 · 原子结构演变'],
+  t3:['专题3 从海水中获得的化学物质','可视化：氧化还原 · 离子反应 · 钠与水反应'],
+  t4:['专题4 硫与环境保护','可视化：价类二维图 · SO₂性质 · 酸雨形成'],
+  t5:['专题5 微观结构与物质的多样性','可视化：周期表 · 元素周期律 · 化学键 · 晶体'],
+  lab:['虚拟实验台','酸碱中和滴定 · 可交互 Web 实验'],
+  materials:['教学材料','实验观察表 · 课堂练习 · 可打印'],
+};
+
+// ---------- 渲染侧边栏 ----------
+function renderSidebar(){
+  const sb = $('#sidebar');
+  let h = `<div class="brand">
+    <div class="brand-logo">⚗️</div>
+    <div class="brand-txt"><b>化学可视化学习系统</b><span>必修第一册 · 苏教版</span></div>
+  </div>`;
+  NAV.forEach(grp=>{
+    h += `<div class="nav-group"><div class="nav-label">${grp.g}</div>`;
+    grp.items.forEach(it=>{
+      h += `<button class="nav-item" data-go="${it.id}"><span class="ico">${it.ico}</span>${it.name}${it.badge?`<span class="badge">${it.badge}</span>`:''}</button>`;
+    });
+    h += `</div>`;
+  });
+  h += `<div class="side-foot">依据《义务教育/普通高中化学课程标准》理念<br>把看不见的微观过程，变得看得见 🧪</div>`;
+  sb.innerHTML = h;
+  $$('.nav-item',sb).forEach(b=>b.onclick=()=>{ go(b.dataset.go); $('#sidebar').classList.remove('open'); });
+}
+
+// ---------- 顶部栏 ----------
+function renderTopbar(id){
+  const [t,s] = TITLES[id]||['',''];
+  $('#topbar').innerHTML = `<button class="icon-btn menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+    <h1>${t}</h1><span class="crumb">/ ${s}</span><span class="spacer"></span>
+    <span class="chip">👤 高一上 · 化学</span>`;
+}
+
+// ---------- 路由 ----------
+function go(id){
+  renderTopbar(id);
+  const R = {
+    home:vHome, map:vMap, method:vMethod, lab:vLab, materials:vMaterials,
+    t1:()=>vTopic('t1'), t2:()=>vTopic('t2'), t3:()=>vTopic('t3'),
+    t4:()=>vTopic('t4'), t5:()=>vTopic('t5'),
+  };
+  view.innerHTML = (R[id]||vHome)();
+  $$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.go===id));
+  view.scrollTop = 0;
+  // 挂载各视图的交互
+  if(MOUNT[id]) MOUNT[id]();
+}
+const MOUNT = {}; // 各视图挂载函数
+
+// ============================================================
+// 首页
+// ============================================================
+function vHome(){
+  const topicCards = TOPICS.map((t,i)=>`
+    <div class="topic-card" data-go="${t.id}">
+      <div class="bar" style="background:${t.color}"></div>
+      <div class="num" style="color:${t.color}">专题 0${i+1}</div>
+      <div class="emoji">${t.emoji}</div>
+      <h3>${t.title}</h3>
+      <p>${t.desc}</p>
+      <div class="units">${t.units.map(u=>`<span class="tag">${u.name}</span>`).join('')}</div>
+    </div>`).join('');
+  const steps = METHOD.map(m=>`<div class="step"><div class="s-num">${m.n}</div><h4>${m.t}</h4><p>${m.d}</p></div>`).join('');
+  return `
+  <div class="hero">
+    <h2>把看不见的化学，变得看得见 👀</h2>
+    <p>照着"6步跑通"的思路，把苏教版必修第一册整本书做成一套可视化学习系统：知识地图梳理结构，微观粒子动画解释原理，虚拟实验台动手探究，配套教学材料直接用于课堂。</p>
+    <div class="hero-meta"><span>📘 5 大专题</span><span>🧩 15 个单元</span><span>⚗️ 交互式实验台</span><span>📚 配套教学材料</span></div>
+  </div>
+
+  <div class="section-h">从需求到成品：6 步搭建流程 <span class="line"></span></div>
+  <div class="step-flow">${steps}</div>
+  <div class="note info">💡 <b>核心理念：</b>不是让 AI 代替学习，而是把分子排列、反应过程、实验现象这些"想不明白"的抽象内容，用直观的动画和交互逐一拆解——<b>理解，才是关键。</b></div>
+
+  <div class="section-h">全书五大专题 · 点击进入可视化 <span class="line"></span></div>
+  <div class="grid g3">${topicCards}</div>
+
+  <div class="section-h">两大实践模块 <span class="line"></span></div>
+  <div class="grid g2">
+    <div class="topic-card" data-go="lab"><span class="tag p">交互实验</span><div class="emoji">⚗️</div><h3>虚拟实验台</h3><p>酸碱中和滴定：拖动滑块看 pH 实时变化、滴定曲线、H⁺与OH⁻结合成水的微观演示。</p></div>
+    <div class="topic-card" data-go="materials"><span class="tag g">课堂教学</span><div class="emoji">📚</div><h3>教学材料</h3><p>实验观察记录表、课堂练习与测试题，一键展开答案，支持直接打印。</p></div>
+  </div>`;
+}
+MOUNT.home = ()=>{
+  $$('.topic-card').forEach(c=>c.onclick=()=>go(c.dataset.go));
+};
+
+// ============================================================
+// 全书知识地图
+// ============================================================
+function vMap(){
+  const blocks = TOPICS.map((t,i)=>`
+    <div class="mm-topic" data-mm="${i}">
+      <div class="mm-head"><span class="em">${t.emoji}</span><b>${t.num}　${t.title}</b>
+        <span class="cnt">${t.units.length} 个单元</span><span class="arrow">▸</span></div>
+      <div class="mm-body">${t.kp.map(k=>`<div class="mm-unit"><div class="u-name">${k.u}</div><div class="u-pts">${k.p}</div></div>`).join('')}</div>
+    </div>`).join('');
+  return `<div class="card"><div class="card-title"><span class="dot"></span>苏教版必修第一册 · 知识结构总览</div>
+    <div class="card-sub">点击专题展开，查看每个单元的核心知识点。这是全书"骨架"，可视化模块围绕这些知识点展开。</div>
+    <div class="mm">${blocks}</div></div>`;
+}
+MOUNT.map = ()=>{
+  $$('.mm-head').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'));
+};
+
+// ============================================================
+// 6步方法论
+// ============================================================
+function vMethod(){
+  const cards = METHOD.map(m=>`
+    <div class="card"><div class="card-title"><span class="dot"></span>第 ${m.n} 步 · ${m.t}</div>
+      <p style="font-size:13px;color:var(--ink-2)">${m.d}</p></div>`).join('');
+  return `<div class="hero" style="background:linear-gradient(120deg,#8b5cf6,#2563eb)">
+      <h2>照着这 6 步，把任何化学主题做成可视化应用 🧭</h2>
+      <p>这套方法来自原文的实战经验，适用于实验类、微观原理类、数据分析类等多种化学主题。本系统正是按此流程搭建。</p>
+      <div class="hero-meta"><span>① 目标</span><span>② 参数</span><span>③ 模块</span><span>④ 生成</span><span>⑤ 材料</span><span>⑥ 交付</span></div>
+    </div>
+    <div class="grid g2" style="margin-top:20px">${cards}</div>
+    <div class="note tip">✅ <b>验收要点：</b>化学计算是否正确 · 交互功能是否可用 · 微观示意是否符合反应逻辑 · 电脑和手机浏览器都能正常运行。虚拟实验基于理想模型，用于教学模拟，不能替代真实实验。</div>`;
+}
+
+// ============================================================
+// 专题通用壳
+// ============================================================
+function vTopic(id){
+  const t = TOPICS.find(x=>x.id===id);
+  const viz = TOPIC_VIZ[id]||[];
+  const kp = t.kp.map(k=>`<div class="mm-unit"><div class="u-name">${k.u}</div><div class="u-pts">${k.p}</div></div>`).join('');
+  return `<div class="card">
+      <div class="card-title"><span class="dot" style="background:${t.color}"></span>${t.title}</div>
+      <div class="card-sub">${t.desc}</div>
+      <div class="mm">${kp}</div>
+    </div>
+    <div class="section-h">交互式可视化模块 <span class="line"></span></div>
+    ${viz.map(v=>vizCard(v)).join('')}`;
+}
+function vizCard(v){
+  return `<div class="viz">
+    <div class="viz-head"><div class="viz-ico" style="background:${v.color||'var(--brand-soft)'}">${v.ico}</div>
+      <div><h3>${v.title}</h3><p>${v.sub}</p></div></div>
+    <div class="viz-body">${v.body}</div>
+  </div>`;
+}
+
+// 专题可视化内容注册表
+const TOPIC_VIZ = {};
+
+// ---------- 专题1 ----------
+TOPIC_VIZ.t1 = [
+  {
+    ico:'🌳', color:'var(--brand-soft)', title:'① 物质分类树', sub:'点击展开/收起，看物质如何层层分类',
+    body:`<div class="tree" id="tree1"></div>
+      <div class="note info">🔑 <b>两种分类法：</b>树状分类法（像树枝层层分叉）和交叉分类法（同一物质按不同标准可归入不同类别，如 Na₂CO₃ 既是钠盐又是碳酸盐）。</div>`
+  },
+  {
+    ico:'🔢', color:'var(--purple-soft)', title:'② 物质的量 · 粒子计数器', sub:'拖动物质的量 n，看微观粒子数如何"数不清"',
+    body:`<div class="viz-controls"><label>物质的量 n =</label>
+        <input type="range" id="molRange" min="0.1" max="3" step="0.1" value="1">
+        <span class="tag p" id="molVal">1.0 mol</span></div>
+      <div style="text-align:center;padding:10px 0">
+        <div style="font-size:13px;color:var(--ink-3)">所含粒子数 N = n × N<sub>A</sub> =</div>
+        <div id="particleNum" style="font-size:26px;font-weight:800;color:var(--purple)">6.02 × 10²³</div>
+        <div style="font-size:12px;color:var(--ink-3)">个（约 6020 亿万亿，多到无法逐个计数）</div>
+      </div>
+      <div class="cv-wrap"><canvas id="particleCv" width="720" height="180"></canvas></div>
+      <div class="legend"><span><i style="background:#8b5cf6"></i>每个亮点代表大量粒子的"缩影"</span></div>
+      <div class="note tip">💡 <b>物质的量(n)</b> 是联系宏观质量与微观粒子数的"桥梁"：n = m/M = N/N<sub>A</sub> = V/V<sub>m</sub>。</div>`
+  },
+  {
+    ico:'💨', color:'var(--green-soft)', title:'③ 气体摩尔体积 · 三态粒子间距', sub:'同温同压下，为什么气体 22.4 L/mol 而固液体小得多？',
+    body:`<div class="seg" id="stateSeg"><button class="active" data-state="gas">气体</button><button data-state="liquid">液体</button><button data-state="solid">固体</button></div>
+      <div class="cv-wrap" style="margin-top:14px"><canvas id="stateCv" width="720" height="240"></canvas></div>
+      <div class="readouts" id="stateRead"></div>
+      <div class="note info">🔑 <b>决定体积的因素：</b>粒子数目、粒子大小、粒子间距。气体粒子间距很大（约为粒子直径的 10 倍），所以体积主要由间距决定；标况下 1 mol 任何气体≈22.4 L，而 1 mol 固液体体积仅几十 mL。</div>`
+  },
+  {
+    ico:'✨', color:'var(--amber-soft)', title:'④ 丁达尔效应 · 胶体的"身份证"', sub:'一束光穿过胶体，为什么会出现一条光亮的通路？',
+    body:`<div class="viz-controls"><button class="btn primary" id="torchBtn">🔦 照射光束</button><button class="btn" id="torchReset">重置</button></div>
+      <div class="cv-wrap"><canvas id="tyndallCv" width="720" height="230"></canvas></div>
+      <div class="note warn">🔬 <b>本质区别：</b>胶体粒子直径 1~100 nm，大小接近可见光波长，能对光发生<b>散射</b>形成光路；溶液粒子太小(<1nm)散射极弱，看不到光路。这是鉴别胶体和溶液最常用的方法。</div>`
+  },
+];
+
+// ---------- 专题2 ----------
+TOPIC_VIZ.t2 = [
+  {
+    ico:'🧪', color:'var(--green-soft)', title:'① 物质分离提纯 · 方法选择器', sub:'根据混合物特点，选择合适的分离方法',
+    body:`<div class="viz-controls"><label>我要分离：</label>
+        <select id="sepSelect" style="padding:7px 12px;border:1px solid var(--line-2);border-radius:8px;font-size:13px">
+          <option value="0">泥沙 + 水（不溶固体与液体）</option>
+          <option value="1">从海水中获得食盐（可溶性固体）</option>
+          <option value="2">酒精 + 水（沸点不同的液体）</option>
+          <option value="3">碘水中提取碘（溶质在不同溶剂中溶解度不同）</option>
+          <option value="4">汽油 + 水（互不相溶的液体）</option>
+        </select></div>
+      <div id="sepResult" class="q" style="background:var(--panel);margin:0"></div>`
+  },
+  {
+    ico:'🧫', color:'var(--brand-soft)', title:'② 一定物质的量浓度溶液的配制', sub:'点击步骤，看容量瓶定容的完整流程与关键操作',
+    body:`<div class="seg" id="prepSeg"></div>
+      <div id="prepStep" style="margin-top:14px"></div>
+      <div class="note danger">⚠️ <b>误差分析：</b>定容时仰视刻度线 → 加水过多 → 体积偏大 → 浓度<b>偏低</b>；俯视则相反，浓度<b>偏高</b>。转移时未洗涤烧杯/玻璃棒，溶质损失，浓度偏低。</div>`
+  },
+  {
+    ico:'🌀', color:'var(--purple-soft)', title:'③ 原子结构模型 · 演变动画', sub:'从实心球到电子云，看人类如何一步步"看见"原子',
+    body:`<div class="seg" id="atomSeg"><button class="active" data-m="0">道尔顿</button><button data-m="1">汤姆生</button><button data-m="2">卢瑟福</button><button data-m="3">玻尔</button></div>
+      <div class="cv-wrap" style="margin-top:14px"><canvas id="atomCv" width="720" height="260"></canvas></div>
+      <div id="atomDesc" class="note info"></div>`
+  },
+];
+
+// 挂载：专题1
+MOUNT.t1 = ()=>{
+  // 分类树
+  const tree = {name:'物质',children:[
+    {name:'混合物',children:[{name:'分散系（溶液/胶体/浊液）'},{name:'空气、合金、天然气'}]},
+    {name:'纯净物',children:[
+      {name:'单质',children:[{name:'金属单质（Na、Fe）'},{name:'非金属单质（Cl₂、O₂）'}]},
+      {name:'化合物',children:[{name:'氧化物（CO₂、Na₂O）'},{name:'酸（HCl、H₂SO₄）'},{name:'碱（NaOH）'},{name:'盐（NaCl、Na₂CO₃）'}]},
+    ]},
+  ]};
+  function node(n,depth){
+    const has = n.children&&n.children.length;
+    return `<div class="tnode" style="margin-left:${depth*20}px">
+      <div class="tlabel" ${has?'data-toggle="1"':''}>${has?'▸ ':''}${n.name}</div>
+      ${has?`<div class="tkids" style="display:none">${n.children.map(c=>node(c,depth+1)).join('')}</div>`:''}
+    </div>`;
+  }
+  $('#tree1').innerHTML = node(tree,0);
+  $$('#tree1 .tlabel[data-toggle]').forEach(l=>l.onclick=()=>{
+    const kids=l.nextElementSibling, open=kids.style.display==='block';
+    kids.style.display=open?'none':'block';
+    l.firstChild.textContent=open?'▸ ':'▾ ';
+  });
+  // 打开前两层
+  const first=$('#tree1 .tkids'); if(first) first.style.display='block';
+  if(first) first.previousElementSibling.firstChild.textContent='▾ ';
+
+  // 粒子计数器
+  const range=$('#molRange');
+  const drawParticles=()=>{
+    const n=parseFloat(range.value);
+    $('#molVal').textContent=n.toFixed(1)+' mol';
+    const val=(n*6.02).toFixed(2);
+    $('#particleNum').innerHTML=`${val} × 10²³`;
+    const cv=$('#particleCv'),ctx=cv.getContext('2d');
+    ctx.clearRect(0,0,cv.width,cv.height);
+    const count=Math.round(n*40);
+    for(let i=0;i<count;i++){
+      const x=30+(i%40)*17, y=40+Math.floor(i/40)*46;
+      ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);
+      ctx.fillStyle='rgba(139,92,246,'+(0.5+Math.random()*0.5)+')';ctx.fill();
+    }
+  };
+  range.oninput=drawParticles; drawParticles();
+
+  // 三态粒子
+  const stateInfo={
+    gas:{label:'气体',vm:'≈ 22.4 L/mol',desc:'粒子间距大',d:90,color:'#38bdf8'},
+    liquid:{label:'液体',vm:'≈ 18 mL/mol (水)',desc:'粒子紧密但可流动',d:26,color:'#34d399'},
+    solid:{label:'固体',vm:'≈ 几十 mL/mol',desc:'粒子紧密有序',d:22,color:'#f59e0b'},
+  };
+  let curState='gas';
+  const drawState=()=>{
+    const info=stateInfo[curState],cv=$('#stateCv'),ctx=cv.getContext('2d');
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.strokeStyle='#cbd5e1';ctx.lineWidth=2;ctx.strokeRect(20,20,680,200);
+    const cols=curState==='gas'?5:10, rows=curState==='gas'?3:6;
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+      const x=60+c*(600/(cols-1)),y=50+r*(150/(rows-1));
+      ctx.beginPath();ctx.arc(x,y,curState==='gas'?7:9,0,Math.PI*2);
+      ctx.fillStyle=info.color;ctx.fill();
+    }
+    $('#stateRead').innerHTML=`<div class="readout"><div class="l">状态</div><div class="v">${info.label}</div></div>
+      <div class="readout"><div class="l">1mol体积(标况)</div><div class="v" style="font-size:15px">${info.vm}</div></div>
+      <div class="readout"><div class="l">粒子排列</div><div class="v" style="font-size:14px">${info.desc}</div></div>`;
+  };
+  $$('#stateSeg button').forEach(b=>b.onclick=()=>{
+    $$('#stateSeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+    curState=b.dataset.state;drawState();
+  });
+  drawState();
+
+  // 丁达尔效应
+  let tyTimer=null;
+  const cv=$('#tyndallCv'),ctx=cv.getContext('2d');
+  const drawTyndall=(light)=>{
+    ctx.clearRect(0,0,cv.width,cv.height);
+    // 容器
+    ctx.fillStyle='rgba(224,242,254,.5)';ctx.fillRect(40,40,640,170);
+    ctx.strokeStyle='#94a3b8';ctx.lineWidth=3;ctx.strokeRect(40,40,640,170);
+    // 胶体粒子
+    for(let i=0;i<70;i++){
+      const x=60+Math.random()*600,y=60+Math.random()*130;
+      ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fillStyle='rgba(100,116,139,.5)';ctx.fill();
+    }
+    if(light){
+      const g=ctx.createLinearGradient(120,125,660,125);
+      g.addColorStop(0,'rgba(253,224,71,.95)');g.addColorStop(1,'rgba(253,224,71,0)');
+      ctx.strokeStyle=g;ctx.lineWidth=16;ctx.beginPath();ctx.moveTo(120,125);ctx.lineTo(660,125);ctx.stroke();
+      ctx.fillStyle='#b45309';ctx.font='14px sans-serif';ctx.fillText('明亮的光路（散射）',300,100);
+    }
+  };
+  drawTyndall(false);
+  $('#torchBtn').onclick=()=>{if(tyTimer)clearInterval(tyTimer);drawTyndall(true);tyTimer=setInterval(()=>drawTyndall(true),1200);};
+  $('#torchReset').onclick=()=>{if(tyTimer)clearInterval(tyTimer);drawTyndall(false);};
+};
+
+// 挂载：专题2
+MOUNT.t2 = ()=>{
+  const sepMethods=[
+    {m:'过滤',why:'泥沙不溶于水，颗粒大于滤纸孔隙，被截留；水透过滤纸。',key:'依据溶解性与颗粒大小'},
+    {m:'蒸发结晶',why:'食盐溶于水，加热蒸发水分，NaCl 溶解度受温度影响小，析出晶体。',key:'利用溶解度随温度变化'},
+    {m:'蒸馏',why:'酒精(78℃)与水(100℃)沸点不同，加热使低沸点组分先汽化再冷凝。',key:'利用沸点差异'},
+    {m:'萃取',why:'碘在有机溶剂(如CCl₄)中溶解度远大于水，且有机溶剂与水不互溶，可用萃取分液。',key:'利用溶解度差异'},
+    {m:'分液',why:'汽油与水互不相溶、密度不同，静置分层后从分液漏斗分离。',key:'利用互不相溶与密度差'},
+  ];
+  const showSep=()=>{
+    const i=+$('#sepSelect').value,s=sepMethods[i];
+    $('#sepResult').innerHTML=`<div class="qt">✅ 推荐方法：<span class="tag g" style="font-size:13px">${s.m}</span></div>
+      <div class="opts">${s.why}<br><b>原理：</b>${s.key}。</div>`;
+  };
+  $('#sepSelect').onchange=showSep;showSep();
+
+  const prepSteps=[
+    {t:'① 计算',d:'根据 c 和 V 计算所需溶质的质量：m = c × V × M。'},
+    {t:'② 称量',d:'用托盘天平（或分析天平）称取固体溶质，放入烧杯。'},
+    {t:'③ 溶解',d:'加适量蒸馏水，用玻璃棒搅拌溶解，冷却至室温。'},
+    {t:'④ 转移',d:'用玻璃棒引流，将溶液转移入容量瓶（注意容量瓶规格）。'},
+    {t:'⑤ 洗涤',d:'用少量蒸馏水洗涤烧杯和玻璃棒 2~3 次，洗液一并转入容量瓶。'},
+    {t:'⑥ 定容',d:'加水至离刻度线 1~2 cm 处，改用胶头滴管滴加至凹液面最低点与刻度线相切。'},
+    {t:'⑦ 摇匀',d:'盖塞，反复上下颠倒摇匀，装瓶贴标签。'},
+  ];
+  $('#prepSeg').innerHTML=prepSteps.map((s,i)=>`<button class="${i===0?'active':''}" data-p="${i}">${s.t}</button>`).join('');
+  const showPrep=(i)=>{
+    $('#prepStep').innerHTML=`<div class="q" style="margin:0"><div class="qt">${prepSteps[i].t}</div><div class="opts">${prepSteps[i].d}</div></div>`;
+  };
+  $$('#prepSeg button').forEach(b=>b.onclick=()=>{
+    $$('#prepSeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');showPrep(+b.dataset.p);
+  });
+  showPrep(0);
+
+  const atomModels=[
+    {n:'道尔顿 实心球模型',d:'原子是不可再分的实心小球。',draw:(ctx,cv)=>{
+      ctx.fillStyle='#94a3b8';ctx.beginPath();ctx.arc(360,130,60,0,Math.PI*2);ctx.fill();
+    }},
+    {n:'汤姆生 葡萄干布丁模型',d:'发现电子！原子是带正电的"布丁"中嵌着带负电的电子。',draw:(ctx,cv)=>{
+      ctx.fillStyle='rgba(56,189,248,.4)';ctx.beginPath();ctx.arc(360,130,70,0,Math.PI*2);ctx.fill();
+      for(let i=0;i<7;i++){const a=i/7*Math.PI*2;ctx.fillStyle='#0ea5e9';ctx.beginPath();ctx.arc(360+Math.cos(a)*40,130+Math.sin(a)*40,7,0,Math.PI*2);ctx.fill();}
+    }},
+    {n:'卢瑟福 核式结构模型',d:'α粒子散射实验：原子中心有个很小的原子核，电子绕核运动。',draw:(ctx,cv)=>{
+      ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(360,130,14,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1;
+      [45,70].forEach(r=>{ctx.beginPath();ctx.ellipse(360,130,r,r*0.55,0,0,Math.PI*2);ctx.stroke();});
+      for(let i=0;i<4;i++){const a=i/4*Math.PI*2;ctx.fillStyle='#0ea5e9';ctx.beginPath();ctx.arc(360+Math.cos(a)*45,130+Math.sin(a)*25,5,0,Math.PI*2);ctx.fill();}
+    }},
+    {n:'玻尔 定态跃迁模型',d:'电子在固定轨道上运动，吸收/放出能量会在轨道间"跃迁"。',draw:(ctx,cv)=>{
+      ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(360,130,12,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#8b5cf6';ctx.lineWidth=2;
+      [35,60,85].forEach(r=>{ctx.beginPath();ctx.arc(360,130,r,0,Math.PI*2);ctx.stroke();});
+      [[35,0.5],[60,2.3],[85,4.1]].forEach(([r,a])=>{ctx.fillStyle='#0ea5e9';ctx.beginPath();ctx.arc(360+Math.cos(a)*r,130+Math.sin(a)*r,6,0,Math.PI*2);ctx.fill();});
+    }},
+  ];
+  const cv=$('#atomCv'),ctx=cv.getContext('2d');
+  const showAtom=(i)=>{
+    ctx.clearRect(0,0,cv.width,cv.height);atomModels[i].draw(ctx,cv);
+    $('#atomDesc').innerHTML=`<b>${atomModels[i].n}：</b>${atomModels[i].d}`;
+  };
+  $$('#atomSeg button').forEach(b=>b.onclick=()=>{
+    $$('#atomSeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');showAtom(+b.dataset.m);
+  });
+  showAtom(0);
+};
+
+// ---------- 专题3 ----------
+TOPIC_VIZ.t3 = [
+  {
+    ico:'🔋', color:'var(--purple-soft)', title:'① 氧化还原反应 · 电子转移', sub:'看 Na 与 Cl₂ 反应时，电子如何从钠转移给氯',
+    body:`<div class="cv-wrap"><canvas id="redoxCv" width="720" height="200"></canvas></div>
+      <div style="text-align:center;margin:14px 0;font-size:19px;font-weight:700;color:var(--ink)">
+        2Na + Cl₂ <span style="color:var(--brand)">⟶</span> 2NaCl</div>
+      <div id="redoxInfo" class="grid g2" style="gap:12px"></div>
+      <div class="note info">🔑 <b>口诀：</b>失电子、化合价升高、被氧化、作还原剂；得电子、化合价降低、被还原、作氧化剂。"升失氧还原剂，降得还原氧化剂"。</div>`
+  },
+  {
+    ico:'⚡', color:'var(--green-soft)', title:'② 离子反应 · 微观实质', sub:'盐酸与氢氧化钠混合，真正反应的是什么？',
+    body:`<div class="viz-controls"><button class="btn primary" id="ionMix">▶ 混合溶液</button><button class="btn" id="ionReset">重置</button></div>
+      <div class="cv-wrap"><canvas id="ionCv" width="720" height="220"></canvas></div>
+      <div style="text-align:center;margin:12px 0;font-size:16px;font-weight:600" id="ionEq">HCl + NaOH = NaCl + H₂O</div>
+      <div class="note tip">💡 <b>离子方程式的实质：</b>Na⁺ 和 Cl⁻ 反应前后没变化（旁观离子），真正反应的是 <b>H⁺ + OH⁻ = H₂O</b>。删去旁观离子，就得到离子方程式。</div>`
+  },
+  {
+    ico:'🔥', color:'var(--amber-soft)', title:'③ 钠与水反应 · "浮熔游响红"', sub:'点击开始，观察钠在水面的行为与微观本质',
+    body:`<div class="viz-controls"><button class="btn primary" id="naBtn">▶ 投入钠块</button><button class="btn" id="naReset">重置</button></div>
+      <div class="cv-wrap"><canvas id="naCv" width="720" height="220"></canvas></div>
+      <div id="naPhen" class="grid g4" style="gap:10px;margin-top:12px"></div>
+      <div class="note warn">⚠️ 钠非常活泼，实验需取绿豆大小、用滤纸吸干煤油，且不可用手直接接触。2Na + 2H₂O = 2NaOH + H₂↑</div>`
+  },
+];
+
+// ---------- 专题4 ----------
+TOPIC_VIZ.t4 = [
+  {
+    ico:'📊', color:'var(--amber-soft)', title:'① 硫的"价—类"二维图', sub:'横轴是物质类别，纵轴是硫的化合价，看清含硫物质的转化',
+    body:`<div class="cv-wrap"><canvas id="vcCv" width="720" height="360"></canvas></div>
+      <div class="note info">🔑 <b>规律：</b>同一横行（同价态）物质间转化是非氧化还原反应；不同价态间转化是氧化还原反应。<b>-2 价</b>只有还原性，<b>+6 价</b>只有氧化性，<b>+4 价</b>(SO₂)既有氧化性又有还原性。</div>`
+  },
+  {
+    ico:'🌈', color:'var(--purple-soft)', title:'② SO₂ 的三大性质', sub:'点击性质，看对应的实验现象与本质',
+    body:`<div class="seg" id="so2Seg"><button class="active" data-s="0">酸性氧化物</button><button data-s="1">还原性</button><button data-s="2">漂白性</button></div>
+      <div class="cv-wrap" style="margin-top:14px"><canvas id="so2Cv" width="720" height="200"></canvas></div>
+      <div id="so2Info" class="q" style="background:var(--panel);margin:12px 0 0"></div>`
+  },
+  {
+    ico:'🌧️', color:'var(--brand-soft)', title:'③ 酸雨的形成', sub:'硫酸型酸雨是怎么来的？',
+    body:`<div class="cv-wrap"><canvas id="rainCv" width="720" height="200"></canvas></div>
+      <div id="rainFlow" class="grid g4" style="gap:10px;margin-top:12px"></div>
+      <div class="note danger">⚠️ <b>酸雨</b>是 pH&lt;5.6 的降水。SO₂ 排放到空气中，被氧化为 SO₃ 并与水结合生成 H₂SO₄，随雨水降落。防治：燃料脱硫、烟气脱硫（石灰石—石膏法）、使用清洁能源。</div>`
+  },
+];
+
+// ---------- 专题5 ----------
+TOPIC_VIZ.t5 = [
+  {
+    ico:'🗓️', color:'var(--red-soft)', title:'① 元素周期表（交互）', sub:'点击前 18 号元素，查看原子结构与性质递变',
+    body:`<div id="ptable" style="display:grid;grid-template-columns:repeat(18,1fr);gap:3px;max-width:900px"></div>
+      <div id="pInfo" class="q" style="background:var(--panel);margin-top:14px"></div>`
+  },
+  {
+    ico:'📉', color:'var(--brand-soft)', title:'② 元素周期律 · 第三周期递变', sub:'从左到右，原子半径与性质的变化规律',
+    body:`<div class="cv-wrap"><canvas id="periodCv" width="720" height="260"></canvas></div>
+      <div class="legend"><span><i style="background:#0ea5e9"></i>原子半径</span><span><i style="background:#ef4444"></i>非金属性</span></div>
+      <div class="note info">🔑 同周期（第三周期 Na→Cl）：电子层数相同，核电荷数增大，<b>原子半径逐渐减小</b>，失电子能力减弱、得电子能力增强，<b>金属性减弱、非金属性增强</b>。</div>`
+  },
+  {
+    ico:'🔗', color:'var(--green-soft)', title:'③ 离子键与共价键', sub:'原子间如何"牵手"形成化学键？',
+    body:`<div class="seg" id="bondSeg"><button class="active" data-b="0">离子键 (NaCl)</button><button data-b="1">共价键 (H₂)</button></div>
+      <div class="cv-wrap" style="margin-top:14px"><canvas id="bondCv" width="720" height="220"></canvas></div>
+      <div id="bondInfo" class="note tip"></div>`
+  },
+];
+
+// 挂载：专题3
+MOUNT.t3 = ()=>{
+  // 氧化还原
+  const rctx=$('#redoxCv').getContext('2d');
+  const drawRedox=()=>{
+    rctx.clearRect(0,0,720,200);
+    const drawAtom=(x,y,label,color)=>{rctx.beginPath();rctx.arc(x,y,26,0,Math.PI*2);rctx.fillStyle=color;rctx.fill();rctx.fillStyle='#fff';rctx.font='bold 15px sans-serif';rctx.textAlign='center';rctx.fillText(label,x,y+5);rctx.textAlign='left';};
+    drawAtom(130,100,'Na','#f59e0b');drawAtom(330,80,'Cl','#10b981');drawAtom(400,120,'Cl','#10b981');
+    rctx.strokeStyle='#8b5cf6';rctx.lineWidth=3;rctx.setLineDash([6,4]);
+    rctx.beginPath();rctx.moveTo(160,95);rctx.quadraticCurveTo(250,40,310,75);rctx.stroke();rctx.setLineDash([]);
+    rctx.fillStyle='#8b5cf6';rctx.font='13px sans-serif';rctx.fillText('e⁻ 转移',200,48);
+    drawAtom(600,100,'NaCl','#64748b');
+    rctx.fillStyle='#94a3b8';rctx.font='22px sans-serif';rctx.fillText('⟶',480,108);
+  };
+  drawRedox();
+  $('#redoxInfo').innerHTML=`
+    <div class="q" style="margin:0;border-left:4px solid #f59e0b"><div class="qt" style="color:#b45309">Na（还原剂）</div><div class="opts">0 → +1 价，<b>失</b> 1 个电子，化合价<b>升高</b>，被<b>氧化</b>。</div></div>
+    <div class="q" style="margin:0;border-left:4px solid #10b981"><div class="qt" style="color:#047857">Cl₂（氧化剂）</div><div class="opts">0 → -1 价，<b>得</b> 1 个电子，化合价<b>降低</b>，被<b>还原</b>。</div></div>`;
+
+  // 离子反应
+  const ictx=$('#ionCv').getContext('2d');
+  const ions=[{l:'H⁺',c:'#ef4444'},{l:'OH⁻',c:'#10b981'},{l:'Na⁺',c:'#0ea5e9'},{l:'Cl⁻',c:'#8b5cf6'}];
+  let ionMixed=false;
+  const drawIon=(mix)=>{
+    ictx.clearRect(0,0,720,220);
+    ictx.fillStyle='rgba(224,242,254,.4)';ictx.fillRect(20,30,680,160);
+    ictx.strokeStyle='#94a3b8';ictx.lineWidth=2;ictx.strokeRect(20,30,680,160);
+    const pos=[[120,80],[220,140],[520,80],[620,140]];
+    ions.forEach((ion,i)=>{
+      if(mix && i<2){ // H+ OH- 结合成水
+        ictx.beginPath();ictx.arc(360,110,20,0,Math.PI*2);ictx.fillStyle='#0ea5e9';ictx.fill();
+        ictx.fillStyle='#fff';ictx.font='bold 12px sans-serif';ictx.textAlign='center';ictx.fillText('H₂O',360,114);ictx.textAlign='left';
+      }else{
+        const [x,y]=pos[i];ictx.beginPath();ictx.arc(x,y,20,0,Math.PI*2);ictx.fillStyle=ion.c;ictx.fill();
+        ictx.fillStyle='#fff';ictx.font='bold 12px sans-serif';ictx.textAlign='center';ictx.fillText(ion.l,x,y+4);ictx.textAlign='left';
+      }
+    });
+    if(!mix){ictx.fillStyle='#94a3b8';ictx.font='13px sans-serif';ictx.fillText('左侧：HCl 溶液　　　　　　　　　　　右侧：NaOH 溶液',120,60);}
+    else{ictx.fillStyle='#b45309';ictx.font='14px sans-serif';ictx.textAlign='center';ictx.fillText('H⁺ + OH⁻ → H₂O（Na⁺、Cl⁻ 旁观，未参与反应）',360,205);ictx.textAlign='left';}
+  };
+  drawIon(false);
+  $('#ionMix').onclick=()=>{ionMixed=true;drawIon(true);$('#ionEq').innerHTML='离子方程式：<span class="tag g" style="font-size:14px">H⁺ + OH⁻ = H₂O</span>';};
+  $('#ionReset').onclick=()=>{ionMixed=false;drawIon(false);$('#ionEq').textContent='HCl + NaOH = NaCl + H₂O';};
+
+  // 钠与水
+  let naOn=false,naTimer=null,naT=0;
+  const nctx=$('#naCv').getContext('2d');
+  const drawNa=()=>{
+    nctx.clearRect(0,0,720,220);
+    nctx.fillStyle='rgba(56,189,248,.25)';nctx.fillRect(30,110,660,90);
+    nctx.strokeStyle='#0ea5e9';nctx.lineWidth=2;nctx.strokeRect(30,110,660,90);
+    nctx.fillStyle='#64748b';nctx.font='13px sans-serif';nctx.fillText('水',45,190);
+    if(naOn){
+      const x=120+(naT%8)*70, y=100-Math.sin(naT*2)*6;
+      nctx.beginPath();nctx.arc(x,y,14,0,Math.PI*2);nctx.fillStyle='#fbbf24';nctx.fill();
+      nctx.strokeStyle='#f59e0b';nctx.lineWidth=2;nctx.stroke();
+      for(let i=0;i<5;i++){nctx.beginPath();nctx.arc(x-30-i*15,y+8+i*10,4-i*0.4,0,Math.PI*2);nctx.fillStyle='rgba(255,255,255,.7)';nctx.fill();}
+    }
+  };
+  drawNa();
+  const phen=[['浮','密度比水小'],['熔','熔点低,放热熔成小球'],['游','生成H₂推动小球游动'],['响','反应剧烈发出嘶嘶声'],['红','生成NaOH使酚酞变红']];
+  $('#naPhen').innerHTML=phen.map(([c,d])=>`<div class="q" style="margin:0;text-align:center"><div class="qt" style="font-size:20px;color:var(--amber)">${c}</div><div style="font-size:11px;color:var(--ink-3)">${d}</div></div>`).join('');
+  $('#naBtn').onclick=()=>{
+    if(naTimer)clearInterval(naTimer);naOn=true;naT=0;
+    naTimer=setInterval(()=>{naT+=0.1;drawNa();},80);
+    toast('投入钠块！观察"浮熔游响红"现象');
+  };
+  $('#naReset').onclick=()=>{if(naTimer)clearInterval(naTimer);naOn=false;drawNa();};
+};
+
+// 挂载：专题4
+MOUNT.t4 = ()=>{
+  // 价类二维图
+  const vctx=$('#vcCv').getContext('2d');
+  const drawVC=()=>{
+    vctx.clearRect(0,0,720,360);
+    const L=70,R=690,T=30,B=320;
+    // 坐标轴
+    vctx.strokeStyle='#334155';vctx.lineWidth=2;
+    vctx.beginPath();vctx.moveTo(L,T);vctx.lineTo(L,B);vctx.lineTo(R,B);vctx.stroke();
+    vctx.fillStyle='#64748b';vctx.font='12px sans-serif';
+    vctx.fillText('化合价',20,40);
+    vctx.fillText('物质类别 →',600,345);
+    // y刻度
+    const ys=[[0,'0'],[1,'-2'],[2,'+4'],[3,'+6']];
+    ys.forEach(([i,l])=>{const y=B-30-i*72;vctx.fillStyle='#94a3b8';vctx.fillText(l,42,y+4);vctx.strokeStyle='#f1f5f9';vctx.beginPath();vctx.moveTo(L,y);vctx.lineTo(R,y);vctx.stroke();});
+    // x类别
+    const cats=['氢化物','单质','氧化物','酸','盐'];
+    cats.forEach((c,i)=>{const x=L+90+i*115;vctx.fillStyle='#64748b';vctx.textAlign='center';vctx.fillText(c,x,B+18);vctx.textAlign='left';});
+    // 物质点 [价索引, 类别索引, 名称, 颜色]
+    const pts=[
+      [1,0,'H₂S','#94a3b8'],[0,1,'S','#f59e0b'],[2,2,'SO₂','#8b5cf6'],[3,2,'SO₃','#ef4444'],
+      [2,3,'H₂SO₃','#8b5cf6'],[3,3,'H₂SO₄','#ef4444'],
+      [2,4,'Na₂SO₃','#8b5cf6'],[3,4,'Na₂SO₄','#ef4444'],
+    ];
+    pts.forEach(([vi,ci,name,color])=>{
+      const x=L+90+ci*115, y=B-30-vi*72;
+      vctx.beginPath();vctx.arc(x,y,16,0,Math.PI*2);vctx.fillStyle=color;vctx.fill();
+      vctx.fillStyle='#fff';vctx.font='10px sans-serif';vctx.textAlign='center';vctx.fillText(name,x,y+3);vctx.textAlign='left';
+    });
+  };
+  drawVC();
+
+  // SO2性质
+  const so2data=[
+    {t:'酸性氧化物',d:'SO₂ + H₂O ⇌ H₂SO₃；SO₂ + 2NaOH = Na₂SO₃ + H₂O。能使紫色石蕊试液变红。',phen:'紫色石蕊 → 红色'},
+    {t:'还原性',d:'SO₂ 中硫为 +4 价，可被氧化为 +6 价，使酸性 KMnO₄ 溶液、溴水褪色。',phen:'紫色 KMnO₄ → 褪色'},
+    {t:'漂白性',d:'SO₂ 与品红等有色物质结合生成不稳定的无色物质，加热又恢复红色——暂时性漂白。',phen:'品红褪色 → 加热复红'},
+  ];
+  const sctx=$('#so2Cv').getContext('2d');
+  const drawSo2=(i)=>{
+    sctx.clearRect(0,0,720,200);
+    const colors=['#c084fc','#f472b6','#f59e0b'];
+    // 试管
+    sctx.fillStyle='rgba(255,255,255,.8)';sctx.fillRect(280,30,160,140);
+    sctx.strokeStyle='#94a3b8';sctx.lineWidth=3;sctx.strokeRect(280,30,160,140);
+    sctx.fillStyle=colors[i];sctx.fillRect(283,90,154,87);
+    sctx.fillStyle='#fff';sctx.font='15px sans-serif';sctx.textAlign='center';sctx.fillText(so2data[i].phen,360,140);sctx.textAlign='left';
+    sctx.fillStyle='#64748b';sctx.font='13px sans-serif';sctx.fillText('通入 SO₂',110,105);
+    sctx.strokeStyle='#94a3b8';sctx.lineWidth=2;sctx.beginPath();sctx.moveTo(150,105);sctx.lineTo(280,105);sctx.stroke();
+  };
+  const showSo2=(i)=>{
+    drawSo2(i);
+    $('#so2Info').innerHTML=`<div class="qt">${so2data[i].t}</div><div class="opts">${so2data[i].d}</div>`;
+  };
+  $$('#so2Seg button').forEach(b=>b.onclick=()=>{
+    $$('#so2Seg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');showSo2(+b.dataset.s);
+  });
+  showSo2(0);
+
+  // 酸雨
+  const rctx=$('#rainCv').getContext('2d');
+  const drawRain=()=>{
+    rctx.clearRect(0,0,720,200);
+    // 工厂
+    rctx.fillStyle='#475569';rctx.fillRect(70,120,120,60);rctx.fillRect(180,70,20,110);
+    rctx.fillStyle='#94a3b8';rctx.font='12px sans-serif';rctx.fillText('含硫燃料燃烧',70,160);
+    // 箭头
+    rctx.strokeStyle='#0ea5e9';rctx.lineWidth=2;
+    rctx.beginPath();rctx.moveTo(230,100);rctx.lineTo(330,100);rctx.stroke();
+    // 云
+    rctx.fillStyle='#cbd5e1';rctx.beginPath();rctx.arc(390,90,30,0,Math.PI*2);rctx.arc(430,85,35,0,Math.PI*2);rctx.arc(470,92,28,0,Math.PI*2);rctx.fill();
+    rctx.fillStyle='#64748b';rctx.font='12px sans-serif';rctx.fillText('SO₂ → SO₃ → H₂SO₄',340,60);
+    // 雨滴
+    rctx.strokeStyle='#0ea5e9';rctx.lineWidth=3;rctx.beginPath();
+    for(let i=0;i<6;i++){rctx.moveTo(390+i*15,130);rctx.lineTo(385+i*15,170);}rctx.stroke();
+    rctx.fillStyle='#0369a1';rctx.font='13px sans-serif';rctx.fillText('酸雨 pH<5.6',480,175);
+  };
+  drawRain();
+  const rf=[['①排放','含硫燃料燃烧释放 SO₂'],['②氧化','SO₂ 在空气中被氧化成 SO₃'],['③结合','SO₃ 与雨水结合生成 H₂SO₄'],['④降落','形成硫酸型酸雨']];
+  $('#rainFlow').innerHTML=rf.map(([a,b])=>`<div class="q" style="margin:0"><div class="qt">${a}</div><div style="font-size:11px;color:var(--ink-3)">${b}</div></div>`).join('');
+};
+
+// 挂载：专题5
+MOUNT.t5 = ()=>{
+  // 元素周期表（前18号）
+  const elems=[
+    {n:1,s:'H',cn:'氢',p:1,m:1.008},{n:2,s:'He',cn:'氦',p:2,m:4.003},
+    {n:3,s:'Li',cn:'锂',p:3,m:6.94},{n:4,s:'Be',cn:'铍',p:4,m:9.01},{n:5,s:'B',cn:'硼',p:5,m:10.81},{n:6,s:'C',cn:'碳',p:6,m:12.01},{n:7,s:'N',cn:'氮',p:7,m:14.01},{n:8,s:'O',cn:'氧',p:8,m:16.00},{n:9,s:'F',cn:'氟',p:9,m:19.00},{n:10,s:'Ne',cn:'氖',p:10,m:20.18},
+    {n:11,s:'Na',cn:'钠',p:11,m:22.99},{n:12,s:'Mg',cn:'镁',p:12,m:24.31},{n:13,s:'Al',cn:'铝',p:13,m:26.98},{n:14,s:'Si',cn:'硅',p:14,m:28.09},{n:15,s:'P',cn:'磷',p:15,m:30.97},{n:16,s:'S',cn:'硫',p:16,m:32.06},{n:17,s:'Cl',cn:'氯',p:17,m:35.45},{n:18,s:'Ar',cn:'氩',p:18,m:39.95},
+  ];
+  const pos={}; // n -> [row,col]
+  [1,2].forEach((n,i)=>pos[n]=[1,i===0?1:18]);
+  [3,4,5,6,7,8,9,10].forEach((n,i)=>pos[n]=[2,i+1]);
+  [11,12,13,14,15,16,17,18].forEach((n,i)=>pos[n]=[3,i+1]);
+  const pt=$('#ptable');
+  const shells=(n)=>{
+    let s=[],r=n;
+    const cap=[2,8,8];
+    for(let i=0;i<3;i++){if(r>0){const k=Math.min(cap[i],r);s.push(k);r-=k;}}
+    return s.join(',');
+  };
+  elems.forEach(e=>{
+    const [r,c]=pos[e.n];
+    const cell=document.createElement('div');
+    cell.style.cssText=`grid-row:${r};grid-column:${c};background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 2px;text-align:center;cursor:pointer;min-height:52px;transition:.15s`;
+    cell.innerHTML=`<div style="font-size:9px;color:var(--ink-3)">${e.p}</div><div style="font-size:15px;font-weight:700;color:var(--brand-2)">${e.s}</div><div style="font-size:9px">${e.cn}</div>`;
+    cell.onclick=()=>{
+      $$('#ptable>div').forEach(x=>x.style.boxShadow='');
+      cell.style.boxShadow='0 0 0 3px var(--brand)';
+      $('#pInfo').innerHTML=`<div class="qt">${e.n} 号元素 · ${e.cn} (${e.s})</div><div class="opts">质子数 <b>${e.p}</b>　相对原子质量 <b>${e.m}</b>　核外电子排布 <b>2,8,8 型：${shells(e.p)}</b>　位于第 <b>${r}</b> 周期。</div>`;
+    };
+    pt.appendChild(cell);
+  });
+
+  // 周期律曲线
+  const pctx=$('#periodCv').getContext('2d');
+  const drawPeriod=()=>{
+    pctx.clearRect(0,0,720,260);
+    const L=60,B=220,T=30,names=['Na','Mg','Al','Si','P','S','Cl'];
+    const radius=[1.86,1.60,1.43,1.17,1.10,1.02,0.99];
+    const nonmetal=[0,0.2,0.4,0.6,0.8,0.9,1.0];
+    pctx.strokeStyle='#cbd5e1';pctx.lineWidth=1;
+    pctx.beginPath();pctx.moveTo(L,T);pctx.lineTo(L,B);pctx.lineTo(690,B);pctx.stroke();
+    pctx.fillStyle='#64748b';pctx.font='12px sans-serif';pctx.fillText('相对值',15,45);
+    const xOf=i=>L+40+i*90;
+    // 半径曲线
+    pctx.strokeStyle='#0ea5e9';pctx.lineWidth=3;pctx.beginPath();
+    radius.forEach((v,i)=>{const x=xOf(i),y=B-(v/2)*180;i===0?pctx.moveTo(x,y):pctx.lineTo(x,y);});pctx.stroke();
+    radius.forEach((v,i)=>{const x=xOf(i),y=B-(v/2)*180;pctx.beginPath();pctx.arc(x,y,5,0,Math.PI*2);pctx.fillStyle='#0ea5e9';pctx.fill();pctx.fillStyle='#64748b';pctx.font='12px sans-serif';pctx.textAlign='center';pctx.fillText(names[i],x,B+18);pctx.textAlign='left';});
+    // 非金属性
+    pctx.strokeStyle='#ef4444';pctx.lineWidth=3;pctx.beginPath();
+    nonmetal.forEach((v,i)=>{const x=xOf(i),y=B-v*180;i===0?pctx.moveTo(x,y):pctx.lineTo(x,y);});pctx.stroke();
+    nonmetal.forEach((v,i)=>{const x=xOf(i),y=B-v*180;pctx.beginPath();pctx.arc(x,y,5,0,Math.PI*2);pctx.fillStyle='#ef4444';pctx.fill();});
+  };
+  drawPeriod();
+
+  // 化学键
+  const bondData=[
+    {info:'<b>离子键（NaCl）：</b>钠原子失去 1 个电子给氯原子，形成 Na⁺ 和 Cl⁻，阴、阳离子通过<b>静电作用</b>结合。通常形成于活泼金属与活泼非金属之间。'},
+    {info:'<b>共价键（H₂）：</b>两个氢原子各提供 1 个电子，形成<b>共用电子对</b>，使双方都达到稳定结构。通常形成于非金属原子之间。'},
+  ];
+  const bctx=$('#bondCv').getContext('2d');
+  const drawBond=(i)=>{
+    bctx.clearRect(0,0,720,220);
+    if(i===0){
+      bctx.beginPath();bctx.arc(260,110,45,0,Math.PI*2);bctx.fillStyle='#f59e0b';bctx.fill();bctx.fillStyle='#fff';bctx.font='bold 22px sans-serif';bctx.textAlign='center';bctx.fillText('Na⁺',260,117);
+      bctx.beginPath();bctx.arc(460,110,55,0,Math.PI*2);bctx.fillStyle='#10b981';bctx.fill();bctx.fillStyle='#fff';bctx.fillText('Cl⁻',460,117);
+      bctx.strokeStyle='#8b5cf6';bctx.lineWidth=3;bctx.beginPath();bctx.moveTo(310,110);bctx.lineTo(400,110);bctx.stroke();
+      bctx.fillStyle='#8b5cf6';bctx.font='13px sans-serif';bctx.fillText('静电吸引',325,95);bctx.textAlign='left';
+      bctx.fillStyle='#64748b';bctx.fillText('e⁻ 转移：Na ⟶ Cl',280,200);
+    }else{
+      bctx.beginPath();bctx.arc(290,110,42,0,Math.PI*2);bctx.fillStyle='#0ea5e9';bctx.fill();bctx.fillStyle='#fff';bctx.font='bold 20px sans-serif';bctx.textAlign='center';bctx.fillText('H',290,117);
+      bctx.beginPath();bctx.arc(430,110,42,0,Math.PI*2);bctx.fill();bctx.fillText('H',430,117);
+      bctx.fillStyle='#8b5cf6';bctx.beginPath();bctx.arc(345,110,7,0,Math.PI*2);bctx.arc(375,110,7,0,Math.PI*2);bctx.fill();
+      bctx.fillStyle='#64748b';bctx.font='13px sans-serif';bctx.fillText('共用电子对',305,80);bctx.textAlign='left';
+    }
+  };
+  const showBond=(i)=>{drawBond(i);$('#bondInfo').innerHTML=bondData[i].info;};
+  $$('#bondSeg button').forEach(b=>b.onclick=()=>{
+    $$('#bondSeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');showBond(+b.dataset.b);
+  });
+  showBond(0);
+};
+
+// ============================================================
+// 虚拟实验台：酸碱中和滴定（文章核心案例）
+// ============================================================
+function vLab(){
+  return `<div class="lab-app">
+    <div class="lab-top">
+      <div><h3>⚗️ 酸碱中和滴定虚拟实验</h3><div style="font-size:12px;color:var(--ink-3)">盐酸(0.1 mol/L, 20 mL) + 氢氧化钠(0.1 mol/L) · 教学模拟</div></div>
+      <span class="spacer" style="flex:1"></span>
+      <span class="tag p">H⁺ + OH⁻ → H₂O</span>
+    </div>
+    <div class="lab-grid">
+      <div class="lab-left">
+        <div class="lab-panel-t">实验装置 · 微观示意</div>
+        <div class="apparatus">
+          <div class="burette"><div class="liquid" id="buretteLiq" style="height:60%"></div></div>
+          <div class="drop" id="drop1" style="left:45%;top:230px"></div>
+          <div class="drop" id="drop2" style="left:45%;top:230px;animation-delay:.35s"></div>
+          <div class="flask">
+            <div class="neck"></div>
+            <div class="body"><div class="liq" id="flaskLiq" style="height:55%;background:#fca5a5"></div></div>
+          </div>
+          <div style="position:absolute;left:8%;top:20px;font-size:11px;color:#64748b">NaOH<br>0.1 mol/L</div>
+          <div style="position:absolute;left:22%;bottom:30px;font-size:11px;color:#64748b">HCl 20mL</div>
+        </div>
+        <div class="viz-controls" style="margin-top:16px">
+          <label>NaOH 加入体积</label>
+          <input type="range" id="vRange" min="0" max="40" step="0.5" value="0">
+          <span class="tag" id="vVal">0.0 mL</span>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:10px">
+          <button class="btn primary" id="startBtn">▶ 开始实验</button>
+          <button class="btn" id="resetBtn">↺ 重置</button>
+        </div>
+        <div class="legend" style="margin-top:14px">
+          <span><i style="background:#ef4444"></i>酸性 (H⁺过量)</span>
+          <span><i style="background:#10b981"></i>中性 (当量点)</span>
+          <span><i style="background:#0ea5e9"></i>碱性 (OH⁻过量)</span>
+        </div>
+      </div>
+      <div class="lab-right">
+        <div class="lab-panel-t">实时数据</div>
+        <div class="ph-big" id="phVal">1.00</div>
+        <div class="ph-state" id="phState" style="background:var(--red-soft);color:#b91c1c">强酸性</div>
+        <div class="readouts" style="margin-top:14px">
+          <div class="readout"><div class="l">H⁺ 物质的量</div><div class="v" id="nH" style="font-size:15px">2.00<small> mmol</small></div></div>
+          <div class="readout"><div class="l">OH⁻ 加入量</div><div class="v" id="nOH" style="font-size:15px">0.00<small> mmol</small></div></div>
+        </div>
+        <div class="lab-panel-t" style="margin-top:20px">pH 滴定曲线</div>
+        <div class="cv-wrap"><canvas id="phCv" width="480" height="220"></canvas></div>
+        <div class="lab-panel-t" style="margin-top:18px">关键数据表（当量点 20 mL）</div>
+        <table class="tbl"><thead><tr><th>加入量/mL</th><th>理论pH</th><th>反应阶段</th></tr></thead>
+          <tbody>${LABPH.table.map(r=>`<tr data-v="${r.v}"><td>${r.v}</td><td>${r.ph.toFixed(3)}</td><td>${r.stage}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="note warn">⚠️ <b>特别提示：</b>本虚拟实验基于 25°C 强酸强碱完全电离的<b>理想模型</b>计算，用于教学模拟，不能替代真实实验与实测数据。</div>`;
+}
+
+// 理论 pH 计算（强酸强碱）
+function calcPH(v){
+  const c=LABPH.cHCl, v0=LABPH.vHCl/1000, cB=LABPH.cNaOH, vB=v/1000;
+  const nH=c*v0, nOH=cB*vB, Vtot=v0+vB;
+  if(nOH<nH-1e-9){ return -Math.log10((nH-nOH)/Vtot); }
+  if(nOH>nH+1e-9){ const pOH=-Math.log10((nOH-nH)/Vtot); return 14-pOH; }
+  return 7;
+}
+MOUNT.lab = ()=>{
+  const range=$('#vRange');
+  const phctx=$('#phCv').getContext('2d');
+  const drawCurve=(curV)=>{
+    const W=480,H=220,L=40,R=470,T=15,B=190;
+    phctx.clearRect(0,0,W,H);
+    // 网格
+    phctx.strokeStyle='#e2e8f0';phctx.lineWidth=1;
+    for(let p=0;p<=14;p+=2){const y=B-(p/14)*(B-T);phctx.beginPath();phctx.moveTo(L,y);phctx.lineTo(R,y);phctx.stroke();phctx.fillStyle='#94a3b8';phctx.font='9px sans-serif';phctx.fillText(p,L-16,y+3);}
+    phctx.strokeStyle='#334155';phctx.lineWidth=2;phctx.beginPath();phctx.moveTo(L,T);phctx.lineTo(L,B);phctx.lineTo(R,B);phctx.stroke();
+    phctx.fillStyle='#64748b';phctx.font='10px sans-serif';phctx.fillText('pH',12,25);phctx.fillText('加入NaOH体积/mL',330,210);
+    // 曲线
+    phctx.strokeStyle='#8b5cf6';phctx.lineWidth=2.5;phctx.beginPath();
+    for(let v=0;v<=40;v+=0.2){
+      const x=L+(v/40)*(R-L),y=B-(calcPH(v)/14)*(B-T);
+      v===0?phctx.moveTo(x,y):phctx.lineTo(x,y);
+    }
+    phctx.stroke();
+    // 当量点标注
+    const ex=L+(20/40)*(R-L),ey=B-(7/14)*(B-T);
+    phctx.strokeStyle='#f59e0b';phctx.setLineDash([4,3]);phctx.beginPath();phctx.moveTo(ex,T);phctx.lineTo(ex,B);phctx.stroke();phctx.setLineDash([]);
+    phctx.fillStyle='#b45309';phctx.font='10px sans-serif';phctx.fillText('当量点',ex-16,T+10);
+    // 当前点
+    const cx=L+(curV/40)*(R-L),cy=B-(calcPH(curV)/14)*(B-T);
+    phctx.beginPath();phctx.arc(cx,cy,6,0,Math.PI*2);phctx.fillStyle='#ef4444';phctx.fill();
+    phctx.strokeStyle='#fff';phctx.lineWidth=2;phctx.stroke();
+  };
+  const update=()=>{
+    const v=parseFloat(range.value),ph=calcPH(v);
+    $('#vVal').textContent=v.toFixed(1)+' mL';
+    $('#phVal').textContent=ph.toFixed(2);
+    $('#nH').innerHTML=(2).toFixed(2)+'<small> mmol</small>';
+    $('#nOH').innerHTML=(v*0.1).toFixed(2)+'<small> mmol</small>';
+    // 颜色与状态
+    let bg,col,state,tankColor;
+    if(ph<6.5){bg='var(--red-soft)';col='#b91c1c';state='酸性 · H⁺过量';tankColor='#fca5a5';}
+    else if(ph<=7.5){bg='var(--green-soft)';col='#065f46';state='中性 · 当量点';tankColor='#86efac';}
+    else{bg='var(--brand-soft)';col='#075985';state='碱性 · OH⁻过量';tankColor='#93c5fd';}
+    $('#phState').style.background=bg;$('#phState').style.color=col;$('#phState').textContent=state;
+    $('#flaskLiq').style.background=tankColor;
+    $('#buretteLiq').style.height=(100-(v/40)*100)+'%';
+    $$('.tbl tbody tr').forEach(tr=>tr.classList.toggle('hl',Math.abs(+tr.dataset.v-v)<1));
+    drawCurve(v);
+  };
+  range.oninput=update;update();
+  $('#startBtn').onclick=()=>{
+    let v=0;if(window._labTimer)clearInterval(window._labTimer);
+    window._labTimer=setInterval(()=>{
+      v+=0.5;if(v>40){clearInterval(window._labTimer);return;}
+      range.value=v;update();
+    },60);
+    toast('实验开始：NaOH 正在滴入，观察 pH 变化');
+  };
+  $('#resetBtn').onclick=()=>{if(window._labTimer)clearInterval(window._labTimer);range.value=0;update();};
+};
+
+// ============================================================
+// 教学材料
+// ============================================================
+function vMaterials(){
+  const quiz=QUIZ.map(q=>`<div class="q"><div class="qt"><span class="tag ${q.type==='选择'?'p':q.type==='判断'?'a':'g'}">${q.type}</span> ${q.q}</div>
+    ${q.opts?`<div class="opts">${q.opts}</div>`:''}
+    <button class="btn sm" onclick="this.parentElement.classList.toggle('show')" style="margin-top:8px">显示答案</button>
+    <div class="ans">✅ ${q.ans}</div></div>`).join('');
+  const obs=OBSERVE.map(r=>`<tr><td>${r.v}</td><td>${r.ph.toFixed(3)}</td><td>${r.stage}</td><td></td></tr>`).join('');
+  return `<div class="card no-print" style="background:linear-gradient(120deg,var(--green-soft),var(--brand-soft));border:none">
+      <div class="card-title"><span class="dot" style="background:var(--green)"></span>配套教学材料</div>
+      <div class="card-sub">实验观察记录表、课堂练习可直接用于课堂。<b>打印：</b>点击浏览器打印按钮，本工具栏与导航不会出现在纸张上。</div>
+      <button class="btn primary" onclick="window.print()">🖨️ 打印全部材料</button>
+    </div>
+
+    <div class="mat">
+      <div class="card-title"><span class="dot"></span>实验观察记录表 · 酸碱中和滴定</div>
+      <div class="card-sub">姓名：____________　班级：________　日期：__________</div>
+      <table class="tbl"><thead><tr><th>加入 NaOH 体积/mL</th><th>理论 pH</th><th>反应阶段</th><th>我的现象记录</th></tr></thead>
+        <tbody>${obs}</tbody></table>
+      <div class="note info">📝 <b>思考：</b>① 当量点为什么在 20 mL？② 当量点附近 pH 为什么变化特别快（突跃）？③ 若换成弱酸，曲线会有什么不同？</div>
+    </div>
+
+    <div class="mat">
+      <div class="card-title"><span class="dot" style="background:var(--purple)"></span>课堂练习与测试</div>
+      <div class="card-sub">覆盖物质的量、胶体、氧化还原、离子反应、元素化合物等核心知识点。点击"显示答案"核对。</div>
+      ${quiz}
+    </div>`;
+}
+MOUNT.materials = ()=>{};
+
+// ============================================================
+// 工具 & 启动
+// ============================================================
+let toastTimer=null;
+function toast(msg){
+  const t=$('#toast');t.textContent=msg;t.classList.add('show');
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2400);
+}
+renderSidebar();
+go('home');
+
+</script>
+</body>
+</html>
